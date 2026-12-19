@@ -9,10 +9,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Unzip project
         run: |
-          unzip -o AdhkarAndroidApp.zip
-          sed -i 's/compileSdk = 36/compileSdk = 35/g; s/targetSdk = 36/targetSdk = 35/g' AdhkarAndroidApp/app/build.gradle.kts
+          ZIP_FILE=$(git -c core.quotepath=false log --diff-filter=AM --format="" --name-only -- '*.zip' | while read -r f; do [ -f "$f" ] && echo "$f" && break; done)
+          if [ -z "$ZIP_FILE" ]; then ZIP_FILE=$(ls *.zip | head -n 1); fi
+          echo "Extracting: $ZIP_FILE"
+          unzip -o "$ZIP_FILE"
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
